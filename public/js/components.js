@@ -14,6 +14,7 @@ const NAV_LINKS = [
     key: "list",
     cat: category.id,
   })),
+  { href: "request.html", label: "Special Sourcing", key: "request" },
 ];
 
 const isActiveLink = (link, active, category) =>
@@ -47,9 +48,10 @@ export function renderChrome({ active = "", category = "" } = {}) {
         <p>Authentic-feel NFL gear, sourced overseas and delivered locally. Built for the Bowl.</p>
       </div>
       <nav class="footer__col" aria-label="Shop">
-        <h4>Shop</h4>
-        ${CATEGORIES.map((category) => `<a href="${categoryHref(category.id)}">${category.plural}</a>`).join("")}
-      </nav>
+  <h4>Shop</h4>
+  ${CATEGORIES.map((category) => `<a href="${categoryHref(category.id)}">${category.plural}</a>`).join("")}
+  <a href="request.html">Special Sourcing</a>
+</nav>
     </div>
     <div class="container footer__legal">
       <span>© ${new Date().getFullYear()} ${BRAND.name}</span>
