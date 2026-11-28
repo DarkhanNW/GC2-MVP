@@ -45,7 +45,7 @@ an UptimeRobot monitor requests `GET /api/health` every 10 minutes.
    npm install
    ```
 3. Copy `.env.example` to `.env` and fill in the values (ask the Captain for the Atlas connection string; never commit it).
-4. Load the sample data: `npm run seed` (rebuilds products and shipping tiers from `server/seed.js`)
+4. Load the sample data: `npm run seed`. It **deletes and rebuilds** products, shipping tiers, orders (two sample orders) and sourcing requests (an Eagles jerseys pool at 4 of 6, one declined request, one full pool) from `server/seed.js`. It wipes whatever database `MONGODB_URI` points at, so check with the Captain before running it on the shared Atlas database.
 5. Start the server: `npm run dev` (restarts on save) or `npm start`
 6. Open http://localhost:3000. Check the server is up at http://localhost:3000/api/health.
 
