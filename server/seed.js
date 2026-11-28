@@ -14,7 +14,15 @@
  *       one full Chiefs tees pool, already `ordered`
  *
  * Product stock below is the stock AFTER the two sample orders.
- * Warning: this wipes the shared Atlas data if MONGODB_URI points at it. Agree with M1 first.
+ *
+ * WARNING: anything created since the last seed is lost (orders placed in rehearsals,
+ * teammates' test orders, sourcing requests). It runs only when someone types
+ * `npm run seed`; merging or deploying never runs it. Run it on your own database for
+ * rehearsals; on the shared Atlas database only after agreeing with M1.
+ *
+ * Merge order: merge #143 (product photos) BEFORE running this seed, or the `image` paths
+ * are wiped and every product shows the placeholder again. After #142 merges, replace the
+ * copied QUOTED_PRICE / POOL_TARGET below with require('./services/sourcing').
  */
 require('dotenv').config();
 const { connectDB, mongoose } = require('./db');
