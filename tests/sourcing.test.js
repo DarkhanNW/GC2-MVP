@@ -6,10 +6,13 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const express = require('express');
 const nflTeams = require('../server/nflTeams');
+const SourcingRequest = require('../server/models/SourcingRequest');
+const SourcingPoolLock = require('../server/models/SourcingPoolLock');
 const sourcingRoutes = require('../server/routes/sourcingRequests');
 const { isValidEmail, isValidMobile } = require('../server/validation/contact');
 const {
   POOL_TARGET,
+  joinPool,
   poolShipping,
   quoteRequest,
 } = require('../server/services/sourcing');
@@ -44,6 +47,110 @@ test('pool shipping and target are available for the response projection', () =>
     shippingSolo: 3300,
     shippingPooled: 34,
   });
+});
+
+test('non-pooling requests do not touch the pool', async t => {
+  t.mock.method(SourcingPoolLock, 'updateOne', () => {
+    throw new Error('A declined request must not lock a pool.');
+  });
+  t.mock.method(SourcingRequest, 'aggregate', () => {
+    throw new Error('A declined request must not count pool members.');
+  });
+
+  await joinPool(
+    { status: 'declined', poolKey: 'philadelphia-eagles|jerseys' },
+    {}
+  );
+});
+
+test('pool below target stays open and uses the transaction session', async t => {
+  const session = {};
+  const events = [];
+  let updateManyCalls = 0;
+
+  t.mock.method(SourcingPoolLock, 'updateOne', async (filter, update, options) => {
+    events.push('lock');
+    assert.deepEqual(filter, { _id: 'philadelphia-eagles|jerseys' });
+    assert.deepEqual(update, { $inc: { sequence: 1 } });
+    assert.equal(options.session, session);
+    return { matchedCount: 1 };
+  });
+  t.mock.method(SourcingRequest, 'aggregate', pipeline => {
+    assert.deepEqual(pipeline[0].$match, {
+      poolKey: 'philadelphia-eagles|jerseys',
+      status: 'pooling',
+    });
+    assert.deepEqual(pipeline[1].$group.joined, { $sum: '$qty' });
+    return {
+      session: async actualSession => {
+        events.push('count');
+        assert.equal(actualSession, session);
+        return [{ joined: POOL_TARGET - 1 }];
+      },
+    };
+  });
+  t.mock.method(SourcingRequest, 'updateMany', async () => {
+    updateManyCalls += 1;
+  });
+
+  await joinPool(
+    { status: 'pooling', poolKey: 'philadelphia-eagles|jerseys' },
+    session
+  );
+
+  assert.deepEqual(events, ['lock', 'count']);
+  assert.equal(updateManyCalls, 0);
+});
+
+test('pool at or above target orders every waiting request in the same transaction', async t => {
+  const sessions = [{ id: 'target' }, { id: 'overfilled' }];
+  const joinedCounts = [POOL_TARGET, POOL_TARGET + 1];
+  const events = [];
+  const updateArgs = [];
+
+  t.mock.method(SourcingPoolLock, 'updateOne', async (filter, update, options) => {
+    events.push('lock');
+    assert.equal(filter._id, 'philadelphia-eagles|jerseys');
+    assert.ok(sessions.includes(options.session));
+    return { matchedCount: 1 };
+  });
+  t.mock.method(SourcingRequest, 'aggregate', () => ({
+    session: async actualSession => {
+      events.push('count');
+      assert.ok(sessions.includes(actualSession));
+      return [{ joined: joinedCounts.shift() }];
+    },
+  }));
+  t.mock.method(SourcingRequest, 'updateMany', async (...args) => {
+    events.push('fill');
+    updateArgs.push(args);
+  });
+
+  for (const session of sessions) {
+    await joinPool(
+      { status: 'pooling', poolKey: 'philadelphia-eagles|jerseys' },
+      session
+    );
+  }
+
+  assert.deepEqual(events, [
+    'lock', 'count', 'fill',
+    'lock', 'count', 'fill',
+  ]);
+  assert.equal(updateArgs.length, 2);
+  for (const [index, [filter, update, options]] of updateArgs.entries()) {
+    assert.deepEqual(filter, {
+      poolKey: 'philadelphia-eagles|jerseys',
+      status: 'pooling',
+    });
+    assert.equal(update.$set.status, 'ordered');
+    assert.equal(
+      update.$set.statusNote,
+      'Pool filled, ordered from our supplier. Wait for shipping'
+    );
+    assert.ok(update.$set.poolFilledAt instanceof Date);
+    assert.equal(options.session, sessions[index]);
+  }
 });
 
 test('sourcing shares the order mobile and email validation rules', () => {
