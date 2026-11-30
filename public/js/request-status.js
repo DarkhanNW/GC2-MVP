@@ -111,7 +111,7 @@ function renderPoolBlock(req) {
 
   return `
     <div class="request-status__pool">
-      <label for="pool-progress" class="pool__label">${joined} of ${target} fans joined, ships when full</label>
+      <label for="pool-progress" class="pool__label">${joined} of ${target} spots filled, ships when full</label>
       <progress id="pool-progress" class="pool-progress" value="${progressValue}" max="${target}"></progress>
       ${shippingHTML}
     </div>`;

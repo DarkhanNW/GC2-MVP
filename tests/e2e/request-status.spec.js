@@ -28,11 +28,11 @@ const POOLING_REQUEST = {
   qty: 2,
   details: "Hurts #1, Kelly green alternate",
   maxPrice: 4000,
-  quotedPrice: 3600,
+  quotedPrice: 3500,
   poolKey: "philadelphia-eagles|jerseys",
   status: "pooling",
   statusNote: "Waiting for the pool to fill",
-  pool: { joined: 5, target: 6, shippingSolo: 900, shippingPooled: 150 },
+  pool: { joined: 5, target: 6, shippingSolo: 3300, shippingPooled: 51 },
   createdAt: "2026-11-25T03:40:00.000Z",
 };
 
@@ -50,10 +50,10 @@ const DECLINED_REQUEST = {
   qty: 1,
   details: "Mahomes #15",
   maxPrice: 3000,
-  quotedPrice: 3600,
+  quotedPrice: 3500,
   poolKey: "kansas-city-chiefs|jerseys",
   status: "declined",
-  statusNote: "Lowest we can do is ₱3,600",
+  statusNote: "Lowest we can do is ₱3,500",
   createdAt: "2026-11-25T04:10:00.000Z",
 };
 
@@ -71,7 +71,7 @@ const ORDERED_REQUEST = {
   qty: 1,
   details: "",
   maxPrice: 3200,
-  quotedPrice: 2900,
+  quotedPrice: 3100,
   poolKey: "san-francisco-49ers|hoodies",
   status: "ordered",
   statusNote: "Pool filled, ordered from our supplier. Wait for shipping",
@@ -142,16 +142,16 @@ test.describe("Request Status screen", () => {
     await expect(page.locator(".confirm__title")).toHaveText("Philadelphia Eagles");
     await expect(page.locator(".badge")).toHaveText("Pooling");
     await expect(page.locator(".request-status__note")).toHaveText("Waiting for the pool to fill");
-    await expect(page.locator(".request-status__headline")).toHaveText("Your max ₱4,000 · You pay ₱3,600");
-    await expect(page.locator("#status-root")).not.toContainText("₱7,200");
-    await expect(page.locator("#status-root")).not.toContainText("₱400");
-    await expect(page.locator("#status-root")).not.toContainText("₱750");
+    await expect(page.locator(".request-status__headline")).toHaveText("Your max ₱4,000 · You pay ₱3,500");
+    await expect(page.locator("#status-root")).not.toContainText("₱7,000");
+    await expect(page.locator("#status-root")).not.toContainText("₱500");
+    await expect(page.locator("#status-root")).not.toContainText("₱3,249");
 
     const progress = page.locator("progress.pool-progress");
     await expect(progress).toHaveAttribute("value", "5");
     await expect(progress).toHaveAttribute("max", "6");
-    await expect(page.locator(".pool__label")).toHaveText("5 of 6 fans joined, ships when full");
-    await expect(page.locator(".pool__shipping")).toContainText("₱150 pooled vs ₱900 solo");
+    await expect(page.locator(".pool__label")).toHaveText("5 of 6 spots filled, ships when full");
+    await expect(page.locator(".pool__shipping")).toContainText("₱51 pooled vs ₱3,300 solo");
 
     const specs = page.locator(".specs");
     await expect(specs).toContainText("Philadelphia Eagles");
@@ -191,10 +191,10 @@ test.describe("Request Status screen", () => {
     await page.goto(`/request-status.html?id=${DECLINED_REQUEST._id}`);
 
     await expect(page.locator(".badge")).toHaveText("Declined");
-    await expect(page.locator(".request-status__note")).toHaveText("Lowest we can do is ₱3,600");
-    await expect(page.locator(".request-status__headline")).toHaveText("Your max ₱3,000 · Counter-offer ₱3,600");
+    await expect(page.locator(".request-status__note")).toHaveText("Lowest we can do is ₱3,500");
+    await expect(page.locator(".request-status__headline")).toHaveText("Your max ₱3,000 · Counter-offer ₱3,500");
     await expect(page.locator("progress")).toHaveCount(0);
-    await expect(page.locator("#status-root")).not.toContainText("fans joined");
+    await expect(page.locator("#status-root")).not.toContainText("spots filled");
 
     const newRequestLink = page.locator('.request-status__actions a[href="request.html"]');
     await expect(newRequestLink).toHaveText("Submit a new request");
@@ -206,9 +206,9 @@ test.describe("Request Status screen", () => {
 
     await expect(page.locator(".badge")).toHaveText("Ordered");
     await expect(page.locator(".request-status__note")).toHaveText("Pool filled, ordered from our supplier. Wait for shipping");
-    await expect(page.locator(".request-status__headline")).toHaveText("Your max ₱3,200 · You pay ₱2,900");
+    await expect(page.locator(".request-status__headline")).toHaveText("Your max ₱3,200 · You pay ₱3,100");
     await expect(page.locator("progress")).toHaveCount(0);
-    await expect(page.locator("#status-root")).not.toContainText("fans joined");
+    await expect(page.locator("#status-root")).not.toContainText("spots filled");
     await expect(page.locator(".specs")).toContainText("₱160 (Visayas · paid at handover)");
   });
 
