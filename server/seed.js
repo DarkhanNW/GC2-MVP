@@ -7,6 +7,7 @@ const products = [
   {
     name: 'Sunday Showdown Home Jersey',
     slug: 'sunday-showdown-home-jersey',
+    image: 'img/products/sunday-showdown-home-jersey.webp',
     category: 'jerseys',
     team: 'Pittsburgh Steelers',
     price: 3200,
@@ -23,6 +24,7 @@ const products = [
   {
     name: 'Primetime Away Jersey',
     slug: 'primetime-away-jersey',
+    image: 'img/products/primetime-away-jersey.webp',
     category: 'jerseys',
     team: 'San Francisco 49ers',
     price: 3300,
@@ -38,6 +40,7 @@ const products = [
   {
     name: 'Midnight Alternate Jersey',
     slug: 'midnight-alternate-jersey',
+    image: 'img/products/midnight-alternate-jersey.webp',
     category: 'jerseys',
     team: 'Philadelphia Eagles',
     price: 3400,
@@ -53,6 +56,7 @@ const products = [
   {
     name: 'Retro Game Day Jersey',
     slug: 'retro-game-day-jersey',
+    image: 'img/products/retro-game-day-jersey.webp',
     category: 'jerseys',
     team: 'Las Vegas Raiders',
     price: 3100,
@@ -68,6 +72,7 @@ const products = [
   {
     name: 'Endzone Pullover Hoodie',
     slug: 'endzone-pullover-hoodie',
+    image: 'img/products/endzone-pullover-hoodie.webp',
     category: 'hoodies',
     team: 'Kansas City Chiefs',
     price: 2800,
@@ -84,6 +89,7 @@ const products = [
   {
     name: 'Cold Front Fleece Hoodie',
     slug: 'cold-front-fleece-hoodie',
+    image: 'img/products/cold-front-fleece-hoodie.webp',
     category: 'hoodies',
     team: 'Buffalo Bills',
     price: 2950,
@@ -99,6 +105,7 @@ const products = [
   {
     name: 'Sideline Zip Hoodie',
     slug: 'sideline-zip-hoodie',
+    image: 'img/products/sideline-zip-hoodie.webp',
     category: 'hoodies',
     team: 'Dallas Cowboys',
     price: 2650,
@@ -114,6 +121,7 @@ const products = [
   {
     name: 'Tailgate Graphic Tee',
     slug: 'tailgate-graphic-tee',
+    image: 'img/products/tailgate-graphic-tee.webp',
     category: 'tees',
     team: 'Green Bay Packers',
     price: 1250,
@@ -130,6 +138,7 @@ const products = [
   {
     name: 'Fourth Quarter Tee',
     slug: 'fourth-quarter-tee',
+    image: 'img/products/fourth-quarter-tee.webp',
     category: 'tees',
     team: 'New York Giants',
     price: 1190,
@@ -145,6 +154,7 @@ const products = [
   {
     name: 'Limited Run Championship Tee',
     slug: 'limited-run-championship-tee',
+    image: 'img/products/limited-run-championship-tee.webp',
     category: 'tees',
     team: 'New England Patriots',
     price: 1450,
