@@ -28,14 +28,329 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/shipping-tiers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "shipping-tiers"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipping-tiers"]
             }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Sourcing Requests",
+      "item": [
+        {
+          "name": "GET NFL teams",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns 32 teams', () => pm.expect(pm.response.json()).to.have.lengthOf(32));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/teams"
+          },
+          "response": []
+        },
+        {
+          "name": "POST accepted sourcing request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const request = pm.response.json();",
+                  "pm.test('server controls quote and status', () => { pm.expect(request.quotedPrice).to.eql(3500); pm.expect(['pooling', 'ordered']).to.include(request.status); });",
+                  "pm.collectionVariables.set('sourcingRequestId', request._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\":{\"name\":\"Juan Dela Cruz\",\"mobile\":\"09171234567\",\"email\":\"juan@example.com\",\"region\":\"Metro Manila\"},\"team\":\"philadelphia-eagles\",\"category\":\"jerseys\",\"size\":\"L\",\"qty\":1,\"details\":\"Hurts #1, Kelly green alternate\",\"maxPrice\":4000,\"status\":\"completed\",\"quotedPrice\":1,\"poolKey\":\"forged\"}"
+            },
+            "url": "{{baseUrl}}/api/sourcing-requests"
+          },
+          "response": []
+        },
+        {
+          "name": "POST declined sourcing request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('decline is saved with 201', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().status).to.eql('declined'); });",
+                  "pm.test('includes a counter-offer', () => pm.expect(pm.response.json().statusNote).to.include('Lowest we can do'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\":{\"name\":\"Juan Dela Cruz\",\"mobile\":\"09171234567\",\"email\":\"juan@example.com\",\"region\":\"Metro Manila\"},\"team\":\"philadelphia-eagles\",\"category\":\"jerseys\",\"size\":\"L\",\"qty\":1,\"maxPrice\":3000}"
+            },
+            "url": "{{baseUrl}}/api/sourcing-requests"
+          },
+          "response": []
+        },
+        {
+          "name": "POST missing team returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 field is team', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().field).to.eql('team'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\":{\"name\":\"Juan Dela Cruz\",\"mobile\":\"09171234567\",\"email\":\"juan@example.com\",\"region\":\"Metro Manila\"},\"category\":\"jerseys\",\"size\":\"L\",\"qty\":1,\"maxPrice\":4000}"
+            },
+            "url": "{{baseUrl}}/api/sourcing-requests"
+          },
+          "response": []
+        },
+        {
+          "name": "POST bad mobile returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 field is customer.mobile', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().field).to.eql('customer.mobile'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\":{\"name\":\"Juan Dela Cruz\",\"mobile\":\"091234\",\"email\":\"juan@example.com\",\"region\":\"Metro Manila\"},\"team\":\"philadelphia-eagles\",\"category\":\"jerseys\",\"size\":\"L\",\"qty\":1,\"maxPrice\":4000}"
+            },
+            "url": "{{baseUrl}}/api/sourcing-requests"
+          },
+          "response": []
+        },
+        {
+          "name": "POST invalid category returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 field is category', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().field).to.eql('category'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\":{\"name\":\"Juan Dela Cruz\",\"mobile\":\"09171234567\",\"email\":\"juan@example.com\",\"region\":\"Metro Manila\"},\"team\":\"philadelphia-eagles\",\"category\":\"hats\",\"size\":\"L\",\"qty\":1,\"maxPrice\":4000}"
+            },
+            "url": "{{baseUrl}}/api/sourcing-requests"
+          },
+          "response": []
+        },
+        {
+          "name": "POST qty -3 returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 field is qty', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().field).to.eql('qty'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\":{\"name\":\"Juan Dela Cruz\",\"mobile\":\"09171234567\",\"email\":\"juan@example.com\",\"region\":\"Metro Manila\"},\"team\":\"philadelphia-eagles\",\"category\":\"jerseys\",\"size\":\"L\",\"qty\":-3,\"maxPrice\":4000}"
+            },
+            "url": "{{baseUrl}}/api/sourcing-requests"
+          },
+          "response": []
+        },
+        {
+          "name": "POST unknown region returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 field is customer.region', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().field).to.eql('customer.region'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\":{\"name\":\"Juan Dela Cruz\",\"mobile\":\"09171234567\",\"email\":\"juan@example.com\",\"region\":\"Unknown region\"},\"team\":\"philadelphia-eagles\",\"category\":\"jerseys\",\"size\":\"L\",\"qty\":1,\"maxPrice\":4000}"
+            },
+            "url": "{{baseUrl}}/api/sourcing-requests"
+          },
+          "response": []
+        },
+        {
+          "name": "GET sourcing requests newest first",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('newest first', () => { const dates = pm.response.json().map(item => Date.parse(item.createdAt)); pm.expect(dates).to.eql([...dates].sort((a, b) => b - a)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sourcing-requests"
+          },
+          "response": []
+        },
+        {
+          "name": "GET one sourcing request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status is 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sourcing-requests/{{sourcingRequestId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "GET malformed sourcing request id returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 field is id', () => { pm.response.to.have.status(404); pm.expect(pm.response.json().field).to.eql('id'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sourcing-requests/not-an-object-id"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH disallowed move returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('disallowed move is a 400 on status', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().field).to.eql('status'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"completed\"}" },
+            "url": "{{baseUrl}}/api/sourcing-requests/{{sourcingRequestId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH ordered request to ready",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request moved to ready', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('ready'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"ready\"}" },
+            "url": "{{baseUrl}}/api/sourcing-requests/{{orderedSourcingRequestId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH unknown status returns 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 field is status', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().field).to.eql('status'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"quoted\"}" },
+            "url": "{{baseUrl}}/api/sourcing-requests/{{sourcingRequestId}}"
           },
           "response": []
         }
@@ -43,9 +358,8 @@
     }
   ],
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": ""
-    }
+    { "key": "baseUrl", "value": "" },
+    { "key": "sourcingRequestId", "value": "" },
+    { "key": "orderedSourcingRequestId", "value": "" }
   ]
 }

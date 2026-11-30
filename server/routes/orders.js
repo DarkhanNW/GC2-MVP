@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 const { calculateTotals } = require('../services/totals');
+const { isValidMobile, isValidEmail } = require('../validation/contact');
 
 const router = express.Router();
 
@@ -82,7 +83,7 @@ router.post('/', async (req, res, next) => {
       }
     }
 
-    if (!/^09\d{9}$/.test(customer.mobile.trim())) {
+    if (!isValidMobile(customer.mobile)) {
       throw createError(
         'Mobile number must be an 11-digit Philippine number starting with 09.',
         400,
@@ -90,7 +91,7 @@ router.post('/', async (req, res, next) => {
       );
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) {
+    if (!isValidEmail(customer.email)) {
       throw createError('Please provide a valid email address.', 400, 'customer.email');
     }
 
