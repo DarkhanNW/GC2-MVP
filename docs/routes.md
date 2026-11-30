@@ -200,7 +200,7 @@ The server **ignores any `quotedPrice`, `poolKey`, `status`, `statusNote` or `po
 3. Calls `joinPool()`: the request is saved as `pooling`. If the total `qty` of `pooling` requests with that `poolKey` is now **at or above** `POOL_TARGET`, every one of them (including this one) becomes `ordered` with the same `poolFilledAt`. Overfill is allowed: extra units count and ship with the pool.
 4. Returns the saved request.
 
-Overseas shipping is included in `quotedPrice` at the pooled rate. Local delivery is not part of `quotedPrice`: the status page shows the `customer.region` shipping-tier fee (same tiers as orders, from `GET /api/shipping-tiers`) as paid at handover. It is not stored on the request.
+Overseas shipping is included in `quotedPrice` at the pooled rate. Local delivery is not part of `quotedPrice`: the status page shows the `customer.region` shipping-tier fee (same tiers as orders, from `GET /api/shipping-tiers`) as paid at handover. It is not stored on the request. Sourcing requests do not get free local delivery: the freeShippingMin line applies only to catalog orders (POST /api/orders). The status page always shows the full tier fee for customer.region, whatever the request's value. 
 
 A decline is an outcome, not a validation error: it is saved and gets a status page.
 
