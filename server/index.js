@@ -21,6 +21,8 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/products', require('./routes/products'));
 app.use('/api/orders', require('./routes/orders'));
+app.use('/api/teams', require('./routes/teams'));
+app.use('/api/sourcing-requests', require('./routes/sourcingRequests'));
 // Feature routes are mounted here as each lane merges them, for example:
 // app.use('/api/orders', require('./routes/orders'));           // M3 (POST, GET /:id), M6 (GET /)
 
