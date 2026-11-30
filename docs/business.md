@@ -1,6 +1,6 @@
 # Business case — 100-Yard Apparel
 
-> **Draft for CP0.** Section 4.1 quotes our GC1 proposal and maps each part to what we plan to build. Section 4.3 lists the rules we will enforce; the numbers marked _TBD_ are ours to decide as a group, with our reasons. Sections 4.2, 4.4 and 4.5 are filled in once the build exists. The reasoning in this file must be our own (AI-use policy rule 6).
+> **Final Project (v2).** 4.1 traces our GC1 proposal to the build; 4.3 lists the rules the server enforces, with our reasons; 4.6 holds the sourcing numbers. The reasoning in this file is our own (AI-use policy rule 6).
 
 ## 4.1 GC1 traceability
 
@@ -9,18 +9,18 @@
 | Target market | "Young adults, ages 18-34 years old, primarily Gen Z and younger Millennials … fans of the National Football League (NFL), earn between Php 20,000 - Php 60,000 in monthly personal income, and are based in … Metro Manila, Cebu and Davao … comfortable buying through online channels such as Shopee, Lazada, Ebay, Instagram, and Tiktok." | Phone-first layout, because this group shops on Shopee, Lazada and TikTok from their phones. Prices in pesos with no conversion. GCash, Maya and COD as payment choices, the methods this market already uses. Shipping regions cover Metro Manila, Cebu (Visayas) and Davao (Mindanao). |
 | Problem statement | "NFL apparel and merchandise are difficult to purchase locally due to an unserviced market, often requiring international shipping from 3rd party commerce … there is a heavy lack of specialized local competitors." | The whole Browse → Save flow is local: the customer checks out in pesos and gets a Philippine shipping fee, with no foreign site or customs. Stock shown per size before they pay (Detail). |
 | Value proposition | "Make popular NFL apparel more accessible, affordable, and locally available to Filipino fans … mix the themes of team pride and everyday-street wear." Homepage line: "The NFL gear your city doesn't stock." | Read on Home (headline and tagline "Built for the Bowl"). Experienced on List (categories Team Jerseys, Hoodies & Fleece, Tees & Tops; search by team) and on Checkout (local shipping fee shown before the order is placed). |
-| Monetization model | "Direct sales or markup model … Multiple revenues … will come from pre-order fees and special sourcing commissions, premium packages on limited offers and transparent shipping costs." | Money is computed in `calculateTotals()` (`server/services/totals.js`), called by `POST /api/orders`: product price × quantity plus the region's shipping fee. Product prices carry our markup. Revenue reported on the owner screen from `GET /api/metrics`. |
+| Monetization model | "Direct sales or markup model … Multiple revenues … will come from pre-order fees and special sourcing commissions, premium packages on limited offers and transparent shipping costs." | **Direct sales with markup:** money is computed in `calculateTotals()` (`server/services/totals.js`), called by `POST /api/orders`: product price × quantity plus the region's shipping fee. Product prices carry our markup. **Special sourcing commissions:** `quoteRequest()` in `server/services/sourcing.js`, called by `POST /api/sourcing-requests` (Special Sourcing screen, `request.html`), sets `quotedPrice` = our featured catalog price + a ₱300 convenience fee (see 4.6); customers pay only once their pool fills (`joinPool()`), with no deposit. Catalog revenue is reported on the owner screen from `GET /api/metrics`. |
 | Core platform features | A. Product catalog with details | Built now: List and Detail screens, `GET /api/products`, `GET /api/products/:id` |
-| | B. Search and filter by price, color, team and size | Built now: search (`?q=`, matches team), category filter, sort by price. Filter by color and size: Final Project |
-| | C. Choose sizes, colors and variations | Built now: size selection on Detail. Colors: Final Project |
+| | B. Search and filter by price, color, team and size | Built now: search (`?q=`, matches team), category filter, sort by price. Filter by color and size: next step beyond the Final Project scope |
+| | C. Choose sizes, colors and variations | Built now: size selection on Detail. Colors: next step beyond the Final Project scope |
 | | D. Availability shown in real time | Built now: per-size stock and In Stock / Low Stock / Sold Out badges from the server (revenue feature 1) |
 | | E. Cart and checkout | Built now: Cart, Checkout, Confirmation screens; `POST /api/orders` |
-| | F. Secure accounts | Final Project (login is out of GC2 scope) |
-| | G. Online payment (QRPH, PayMaya) | Simulated payment choice now; real gateway in the Final Project |
-| | H. Order tracking | Orders saved with status `pending` now; tracking timeline in the Final Project |
+| | F. Secure accounts | Not built: next step beyond the Final Project scope (customers check out without an account) |
+| | G. Online payment (QRPH, PayMaya) | Built as a simulated choice: Checkout offers GCash, Maya or COD ("Payment Method (Simulated)"), and `POST /api/orders` accepts only those three. A real payment gateway is a next step beyond the Final Project scope |
+| | H. Order tracking | Partly: special-sourcing requests are tracked on `request-status.html?id=` (status badge, "N of M joined", pooling → ordered → ready → completed). Catalog orders are saved as `pending` and read back on Confirmation by id; a tracking timeline for them is a next step beyond the Final Project scope |
 | | I. Admin stock tracking | Built now: owner screen with orders list and low-stock items (`GET /api/metrics`) |
-| | J. Pre-order system | Partly: pre-order items are labelled; full pre-order flow in the Final Project |
-| | K. Back-in-stock notifications | Final Project |
+| | J. Pre-order system | Built: special-sourcing requests are our pre-orders. The customer requests an item we don't stock on `request.html` (`POST /api/sourcing-requests`) and pays nothing until the pool fills (`joinPool()`). Catalog items marked `preOrder` show a Pre-order badge |
+| | K. Back-in-stock notifications | Not built: next step beyond the Final Project scope (the owner screen lists sold-out sizes for restocking) |
 
 ## 4.2 Funnel map
 
@@ -36,34 +36,21 @@
 
 | Business rule | Reason | Enforced where (route/function) | What the customer sees when it applies |
 | --- | --- | --- | --- |
-| Nobody can buy more of a size than we have. | — | `POST /api/orders` (stock check inside the transaction) | Detail shows "Only N left" or disables the size; if stock ran out meanwhile, Checkout shows which item and size and the order is refused (409) |
-| Shipping depends on where you live. Fees (ESTIMATES): Metro Manila ₱100, Luzon ₱130, Visayas ₱160, Mindanao ₱180. | — | `calculateTotals()`, reading `shippingTiers` | Checkout shows the shipping fee for the region they pick before they place the order |
-| Free shipping for orders with a subtotal of at least ₱5,000. | Most expensive individual items are below ₱5,000, encouraging customers to purchase at least two items to qualify. Our profit on the least profitable qualifying order is ₱1,228; free shipping costs at most ₱180 (15% of it), so the threshold stays at ₱5,000 (see 4.6). | `calculateTotals()` reads `freeShippingMin` from the shipping-tier document. | Shipping shows FREE; below the line, a hint shows how much more to add |
+| Nobody can buy more of a size than we have. | Stock arrives in small imported batches, so a restock takes weeks; overselling would leave us owing a paid customer a jersey that arrives weeks late, which hurts customer relations. | `POST /api/orders` (stock check inside the transaction) | Detail shows "Only N left" or disables the size; if stock ran out meanwhile, Checkout shows which item and size and the order is refused (409) |
+| Shipping depends on where you live. Fees: Metro Manila ₱100, Luzon ₱130, Visayas ₱160, Mindanao ₱180. | A flat fee based on Metro Manila's ₱100 would not cover longer deliveries, so we would lose money on Visayas and Mindanao orders. | `calculateTotals()`, reading `shippingTiers` | Checkout shows the shipping fee for the region they pick before they place the order |
+| Free shipping for catalog orders with a subtotal of at least ₱5,000. Sourcing requests always pay the full regional fee (#147). | Most expensive individual items are below ₱5,000, encouraging customers to purchase at least two items to qualify. Our profit on the least profitable qualifying order is ₱1,228; free shipping costs at most ₱180 (15% of it), so the threshold stays at ₱5,000 (see 4.6). | `calculateTotals()` reads `freeShippingMin` from the shipping-tier document. | Shipping shows FREE; below the line, a hint shows how much more to add |
 | Up to 3 of one item and size per order. | Stock arrives in small imported batches; this limits scalpers while accommodating families or friends buying as a group. | `POST /api/orders` validation | Quantity control stops at the limit; the server refuses more with 400 |
-| We only deliver within the Philippines. | — | `POST /api/orders` validation (region must be an active tier) | Region is a dropdown of our four regions; anything else is refused with 400 |
-| If a size is running low, say so. Low-stock mark: 3 units. | — | Product `status` computed in `GET /api/products` and `/:id` | Low Stock badge on List; "Only N left" on Detail |
-| Prices are ours, not the browser's. | — | `calculateTotals()` uses database prices only | The total on Confirmation is the server's total, even if the page showed something else |
+| We only deliver within the Philippines. | Our customers are Filipino fans (GC1 target market); delivering abroad would need international couriers and radically increase our shipping costs. | `POST /api/orders` validation (region must be an active tier) | Region is a dropdown of our four regions; anything else is refused with 400 |
+| If a size is running low, say so. Low-stock mark: 3 units. | One customer can buy up to 3 of a size in a single order, so at 3 units left one order could wipe out the rest of the stock. | Product `status` computed in `GET /api/products` and `/:id` | Low Stock badge on List; "Only N left" on Detail |
+| Prices are ours, not the browser's. | If the server used the price the browser sent, a customer could edit the page and buy products at a price they set themselves. | `calculateTotals()` uses database prices only | The total on Confirmation is the server's total, even if the page showed something else |
 
 ### Free-shipping threshold: change locations
 
 The owner can change the free-shipping threshold by editing the `freeShippingMin` value on the relevant documents in the MongoDB Atlas `shippingTiers` collection. The change applies to the next order without requiring a redeployment.
 
-The `FREE_SHIPPING_MIN` constant in `server/seed.js` (line 163) provides the default threshold of ₱5,000 when creating a fresh database. Rerunning `seed.js` resets all four region documents to this default, so it should not be rerun just to change the threshold in an existing database.
+The `FREE_SHIPPING_MIN` constant in `server/seed.js` provides the default threshold of ₱5,000 when creating a fresh database (centralized in [PR #83](https://github.com/DarkhanNW/GC2-MVP/pull/83)). Rerunning `seed.js` resets all four region documents to this default, so it should not be rerun just to change the threshold in an existing database.
 
-Setting `freeShippingMin` to `0` disables free shipping for that region.
-
-**Before this PR:** The ₱5,000 threshold was hardcoded separately in `server/seed.js`:
-
-- `server/seed.js:164` — Metro Manila
-- `server/seed.js:165` — Luzon
-- `server/seed.js:166` — Visayas
-- `server/seed.js:167` — Mindanao
-
-**After this PR:** The four region entries use one shared default:
-
-- `server/seed.js:163` — `const FREE_SHIPPING_MIN = 5000;`
-
-See [PR #83 – Centralize Free Shipping Threshold](https://github.com/DarkhanNW/GC2-MVP/pull/83).
+Setting `freeShippingMin` to `0` disables free shipping for that region. Free shipping applies to catalog orders only; sourcing requests always pay the full regional fee.
 
 
 ## 4.4 Revenue features, with a number
@@ -103,11 +90,11 @@ Values are from our test orders (MVP, no real sales yet)
 
 | Number | Value from our data | Decision it supports |
 | --- | --- | --- |
-| Number of orders | 2 | When orders in a week are below 10, as this indicates a low threshold being below the number of unique products,  the owner will post products of choice to promote in related media, like Tiktok and Instagram, as our GC1 target market (18-34, Shopee/IG/Tiktok shoppers), already use these.  |
+| Number of orders | 2 | When orders in a week are below 10, fewer than one order per product (we sell 10 products), the owner promotes chosen products on TikTok and Instagram to increase sales, because our GC1 target market (18–34, Shopee/IG/TikTok shoppers) already uses these. |
 | Total revenue | ₱4,680 | When revenue since the last restock reaches the total price of 1 QTY ordered per product or more, in this case ₱25,290.00, the owner places the next overseas order, because this ensures that the business has generated sufficient sales to cover the cost of replacing initial product assortment, whilst keeping capital expenditures low. |
-| Average order value | ₱2,340 | When average order value stays below ₱5,000, the owner places an option for a number of units for free shipping at checkout, because our free shipping quota is ₱5,000. | 
-| Top-selling item | Sunday Showdown Home Jersey (1 sold) | When one item sells 3 units or more within a restocking cycle, the owner prioritizes its' restocking as the 3-per-purchase limit indicates sufficient customer demand if demand for the product is 3 or more. (indicates full-purchase, or purchases between multiple customers sufficiently) |
-| Items low on stock | 17 sizes at or below 3; 2 sold out as our test order (MVP) (Cold Front Fleece Hoodie M, Midnight Alternate Jersey M) | When a size reaches our low-stock mark of 3, the owner reorders due to our small order batches. 
+| Average order value | ₱2,340 | When average order value stays below ₱5,000, the owner promotes how many items a customer needs to buy to qualify for free shipping, because our free-shipping threshold is ₱5,000. |
+| Top-selling item | Sunday Showdown Home Jersey (1 sold) | When one item sells 3 units or more within a restocking cycle, the owner prioritizes its restocking as the 3-per-purchase limit indicates sufficient customer demand if demand for the product is 3 or more. (indicates full-purchase, or purchases between multiple customers sufficiently) |
+| Items low on stock | 17 sizes at or below 3; 2 sold out as our test order (MVP) (Cold Front Fleece Hoodie M, Midnight Alternate Jersey M) | When a size reaches our low-stock mark of 3, the owner reorders due to our small order batches. |
 
 
 ## 4.6 Sourcing numbers (special-sourcing requests, #134)
