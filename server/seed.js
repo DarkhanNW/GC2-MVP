@@ -12,6 +12,8 @@
  *       Eagles jerseys pool at 4 of 6 (demo proof 3: one request makes it 5 of 6, the next fills it)
  *       one declined request (ceiling below our price, with the counter-offer)
  *       one full Chiefs tees pool, already `ordered`
+ *   - sourcingPoolLocks (from #148): cleared only. The route recreates a pool's lock on the
+ *     next request (`ensurePoolLock`), so there is nothing to insert.
  *
  * Product stock below is the stock AFTER the two sample orders.
  *
@@ -309,12 +311,15 @@ async function seed() {
     await connectDB(process.env.MONGODB_URI);
     // No SourcingRequest model yet (#99), so write straight to the collection.
     const requestsCollection = mongoose.connection.collection('sourcingRequests');
+    // Pool locks from #148: per-pool counters the route recreates on demand.
+    const poolLocksCollection = mongoose.connection.collection('sourcingPoolLocks');
 
     await Promise.all([
       Product.deleteMany({}),
       ShippingTier.deleteMany({}),
       Order.deleteMany({}),
       requestsCollection.deleteMany({}),
+      poolLocksCollection.deleteMany({}),
     ]);
 
     const saved = await Product.insertMany(products);
