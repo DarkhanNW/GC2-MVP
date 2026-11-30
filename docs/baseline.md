@@ -37,7 +37,7 @@ Chrome DevTools → Network → Disable cache → reload page.
 
 `localhost:3000/list.html` and `https://one00-yard-apparel.onrender.com/list.html`
 
-`GET /api/products`, measured from DevTools → Network.
+`GET /api/products`, measured from Chrome DevTools → Network.
 
 | Run | Local Response time | Remote Response time |
 |---|---|---|
@@ -63,6 +63,8 @@ Commit SHA: 9db7dd0df91c0a82c27fd4ec9579cac88f18e710
 
 ### Lighthouse mobile (`localhost:3000/list.html`)
 
+Chrome DevTools → Lighthouse → Mobile.
+
 | Category | Nov 9 Local | Nov 30 Local (with photos) |
 |---|---|---|
 | Performance | 75 | 100 |
@@ -73,12 +75,16 @@ Core metrics on Nov 30: FCP 0.9 s, LCP 1.5 s, TBT 0 ms, CLS 0.002, Speed Index 0
 
 ### First-load requests and transfer size (`localhost:3000/list.html`)
 
+Chrome DevTools → Network → Disable cache → reload page.
+
 | Measure | Nov 9 Local | Nov 30 Local (with photos) |
 |---|---|---|
 | Total requests | 17 | 27 |
 | Total transfer size | 43.2 kB | 209.9 kB |
 
 ### List route response time (`GET /api/products`)
+
+Chrome DevTools → Network.
 
 | Run | Nov 9 Local Response time | Nov 30 Local Response time |
 |---|---|---|
@@ -89,6 +95,6 @@ Core metrics on Nov 30: FCP 0.9 s, LCP 1.5 s, TBT 0 ms, CLS 0.002, Speed Index 0
 
 ### Image impact
 
-- Scores did not drop after adding the real photos. Performance went from 75 to 100 (earlier cleanup removed `?v=` duplicate loads and layout shift), Accessibility stayed at 98 (one heading-order warning; all product images have `alt` set to the product name), and Best Practices stayed at 100.
+- Scores did not drop after adding the real photos. Performance went from 75 to 100 (possibly caused by `?v=` cleanup in PR #95), Accessibility stayed at 98 (one heading-order warning; all product images have `alt` set to the product name), and Best Practices stayed at 100.
 - First-load transfer size increased by 166.7 kB (43.2 kB to 209.9 kB) and requests increased by 10 (17 to 27). The 10 product WebP files (`800×800`, 9.8 to 32.3 kB each) account for 163.2 kB of that total.
 - Lighthouse notes two image-related items for later optimization: the `800×800` files are larger than the `182×182` mobile card slots (estimated 135 KiB savings with responsive image sizes), and the first card image (LCP) has `loading="lazy"`.
