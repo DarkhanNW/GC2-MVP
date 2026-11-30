@@ -17,7 +17,7 @@
 | | E. Cart and checkout | Built now: Cart, Checkout, Confirmation screens; `POST /api/orders` |
 | | F. Secure accounts | Not built: next step beyond the Final Project scope (customers check out without an account) |
 | | G. Online payment (QRPH, PayMaya) | Built as a simulated choice: Checkout offers GCash, Maya or COD ("Payment Method (Simulated)"), and `POST /api/orders` accepts only those three. A real payment gateway is a next step beyond the Final Project scope |
-| | H. Order tracking | Partly: special-sourcing requests are tracked on `request-status.html?id=` (status badge, "N of M joined", pooling → ordered → ready → completed). Catalog orders are saved as `pending` and read back on Confirmation by id; a tracking timeline for them is a next step beyond the Final Project scope |
+| | H. Order tracking | Partly: special-sourcing requests are tracked on `request-status.html?id=` (status badge, "N of M spots filled, ships when full", pooling → ordered → ready → completed). Catalog orders are saved as `pending` and read back on Confirmation by id; a tracking timeline for them is a next step beyond the Final Project scope |
 | | I. Admin stock tracking | Built now: owner screen with orders list and low-stock items (`GET /api/metrics`) |
 | | J. Pre-order system | Built: special-sourcing requests are our pre-orders. The customer requests an item we don't stock on `request.html` (`POST /api/sourcing-requests`) and pays nothing until the pool fills (`joinPool()`). Catalog items marked `preOrder` show a Pre-order badge |
 | | K. Back-in-stock notifications | Not built: next step beyond the Final Project scope (the owner screen lists sold-out sizes for restocking) |
