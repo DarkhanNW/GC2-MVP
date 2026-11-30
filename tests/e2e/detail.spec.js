@@ -7,6 +7,7 @@ const lowStock = productBySlug("kc-home-jersey");
 const lowStockTwo = productBySlug("lv-hoodie");
 const soldOut = productBySlug("dal-hoodie");
 const preOrder = productBySlug("mia-tee");
+const inStock = productBySlug("sf-home-jersey");
 
 let errors;
 
@@ -223,5 +224,92 @@ test.describe("Detail screen", () => {
 
     const width = await overflowState(page);
     expect(width.scrollWidth).toBeLessThanOrEqual(width.innerWidth);
+  });
+
+  test("links a sold-out size to request.html and pre-fills team, category, and size at 375px", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await installApiMock(page);
+    await page.route("**/api/teams", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([
+        { slug: "kansas-city-chiefs", name: "Kansas City Chiefs" },
+        { slug: "dallas-cowboys", name: "Dallas Cowboys" },
+      ]),
+    }));
+    await page.route("**/api/shipping-tiers", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([{ region: "Metro Manila", fee: 100, active: true }]),
+    }));
+
+    await page.goto(`/detail.html?id=${lowStock._id}`);
+
+    const link = page.locator("#request-link");
+    await expect(link).toBeVisible();
+    await expect(link).toHaveText("Request this");
+    await expect(link).toHaveAttribute(
+      "href",
+      "request.html?team=Kansas%20City%20Chiefs&category=jerseys&size=XL",
+    );
+
+    const width = await overflowState(page);
+    expect(width.scrollWidth).toBeLessThanOrEqual(width.innerWidth);
+
+    await link.click();
+    await expect(page).toHaveURL(/\/request\.html\?team=Kansas%20City%20Chiefs&category=jerseys&size=XL$/);
+    await expect(page.locator("#team")).toHaveValue("kansas-city-chiefs");
+    await expect(page.locator("#category")).toHaveValue("jerseys");
+    await expect(page.locator("#size")).toHaveValue("XL");
+  });
+
+  test("links a sold-out product to request.html, retains team on size change, and pre-fills at 375px", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await installApiMock(page);
+    await page.route("**/api/teams", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([
+        { slug: "kansas-city-chiefs", name: "Kansas City Chiefs" },
+        { slug: "dallas-cowboys", name: "Dallas Cowboys" },
+      ]),
+    }));
+    await page.route("**/api/shipping-tiers", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([{ region: "Metro Manila", fee: 100, active: true }]),
+    }));
+
+    await page.goto(`/detail.html?id=${soldOut._id}`);
+
+    const link = page.locator("#request-link");
+    await expect(link).toHaveText("Request this");
+    await expect(link).toHaveAttribute(
+      "href",
+      "request.html?team=Dallas%20Cowboys&category=hoodies&size=L",
+    );
+
+    await page.locator("#request-size").selectOption("XL");
+    await expect(link).toHaveAttribute(
+      "href",
+      "request.html?team=Dallas%20Cowboys&category=hoodies&size=XL",
+    );
+
+    const width = await overflowState(page);
+    expect(width.scrollWidth).toBeLessThanOrEqual(width.innerWidth);
+
+    await link.click();
+    await expect(page).toHaveURL(/\/request\.html\?team=Dallas%20Cowboys&category=hoodies&size=XL$/);
+    await expect(page.locator("#team")).toHaveValue("dallas-cowboys");
+    await expect(page.locator("#category")).toHaveValue("hoodies");
+    await expect(page.locator("#size")).toHaveValue("XL");
+  });
+
+  test("omits the request link when every size is in stock", async ({ page }) => {
+    await installApiMock(page);
+    await page.goto(`/detail.html?id=${inStock._id}`);
+
+    await expect(page.locator(".detail__title")).toHaveText(inStock.name);
+    await expect(page.locator("#request-link")).toHaveCount(0);
   });
 });
