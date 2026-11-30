@@ -62,7 +62,7 @@ async function load({ syncSearch = false } = {}) {
       els.count.textContent = "0 items";
       const query = params.q.trim();
       const requestAction = query
-        ? `<a class="btn btn--primary" href="${escapeHTML(requestHref({ team: query }))}">Can't find it? Request it</a>`
+        ? `<a class="btn btn--primary" href="${escapeHTML(requestHref({ team: query, category: params.category }))}">Can't find it? Request it</a>`
         : "";
       els.status.innerHTML = emptyState({
         title: "No gear matches those filters",

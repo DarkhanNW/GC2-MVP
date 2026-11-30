@@ -45,7 +45,7 @@ function renderRequestBox(p, soldOut, soldOutSizes) {
   if (!soldOut && soldOutSizes.length === 0) return "";
   const btnClass = soldOut ? "btn btn--primary" : "btn btn--ghost";
   const initialSize = soldOutSizes[0] || "";
-  const href = escapeHTML(requestHref({ category: p.category, size: initialSize }));
+  const href = escapeHTML(requestHref({ team: p.team, category: p.category, size: initialSize }));
 
   if (soldOutSizes.length > 1) {
     const prompt = soldOut
@@ -178,7 +178,7 @@ function wireSizeSelector(p, soldOut, stock, lowSizes) {
   const requestSize = qs("#request-size");
   const requestLink = qs("#request-link");
   requestSize?.addEventListener("change", () => {
-    requestLink.setAttribute("href", requestHref({ category: p.category, size: requestSize.value }));
+    requestLink.setAttribute("href", requestHref({ team: p.team, category: p.category, size: requestSize.value }));
   });
 
   if (soldOut) return;

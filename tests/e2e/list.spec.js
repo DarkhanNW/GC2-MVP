@@ -240,8 +240,16 @@ test.describe("List screen", () => {
   test("links empty search state to request.html with encoded team query at 375px", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await installApiMock(page);
-    await page.route("**/request.html**", (route) =>
-      route.fulfill({ status: 200, contentType: "text/html", body: "<h1>Request</h1>" }));
+    await page.route("**/api/teams", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([{ slug: "philadelphia-eagles", name: "Philadelphia Eagles" }]),
+    }));
+    await page.route("**/api/shipping-tiers", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([{ region: "Metro Manila", fee: 100, active: true }]),
+    }));
 
     await page.goto("/list.html?q=Eagles%20%26%20Chiefs");
 
@@ -254,6 +262,35 @@ test.describe("List screen", () => {
 
     await link.click();
     await expect(page).toHaveURL(/\/request\.html\?team=Eagles%20%26%20Chiefs$/);
+    await expect(page.locator("#team")).toBeEnabled();
+    await expect(page.locator("#team")).toHaveValue("");
+    await expect(page.locator("#category")).toHaveValue("");
+  });
+
+  test("forwards active category filter from List empty search and pre-fills request.html", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await installApiMock(page);
+    await page.route("**/api/teams", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([{ slug: "philadelphia-eagles", name: "Philadelphia Eagles" }]),
+    }));
+    await page.route("**/api/shipping-tiers", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([{ region: "Metro Manila", fee: 100, active: true }]),
+    }));
+
+    await page.goto("/list.html?category=jerseys&q=Eagles");
+
+    const link = page.locator("#list-status .state__extra a");
+    await expect(link).toHaveText("Can't find it? Request it");
+    await expect(link).toHaveAttribute("href", "request.html?team=Eagles&category=jerseys");
+
+    await link.click();
+    await expect(page).toHaveURL(/\/request\.html\?team=Eagles&category=jerseys$/);
+    await expect(page.locator("#team")).toHaveValue("philadelphia-eagles");
+    await expect(page.locator("#category")).toHaveValue("jerseys");
   });
 
   test("omits the request link when empty state has no search query", async ({ page }) => {
