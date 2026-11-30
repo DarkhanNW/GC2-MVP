@@ -59,7 +59,7 @@ No target scores. This is the honest starting point for later comparison.
 Performed on a local server on `localhost:3000` after PR #143 (real product photos) merged.
 
 Date: November 30, 2026 at 4:43 PM
-Commit SHA: 9db7dd0df91c0a82c27fd4ec9579cac88f18e710
+Commit SHA: 099374dd19aeac370e3159b8526301b80d33b9a5
 
 ### Lighthouse mobile (`localhost:3000/list.html`)
 
