@@ -80,12 +80,12 @@ Core metrics on Nov 30: FCP 0.9 s, LCP 1.5 s, TBT 0 ms, CLS 0.002, Speed Index 0
 
 ### List route response time (`GET /api/products`)
 
-| Run | Local Response time |
-|---|---|
-| 1 | 96 ms |
-| 2 | 50 ms |
-| 3 | 58 ms |
-| Median | 58 ms |
+| Run | Nov 9 Local Response time | Nov 30 Local Response time |
+|---|---|---|
+| 1 | 48 ms | 96 ms |
+| 2 | 62 ms | 50 ms |
+| 3 | 54 ms | 58 ms |
+| Median | 54 ms | 58 ms |
 
 ### Image impact
 
