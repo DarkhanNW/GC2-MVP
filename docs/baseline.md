@@ -53,3 +53,42 @@ Chrome DevTools → Network → Disable cache → reload page.
 3. Critical requests are chained extensively. They can be avoided by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improve page load.
 
 No target scores. This is the honest starting point for later comparison.
+
+## After real product photos (#112)
+
+Performed on a local server on `localhost:3000` after PR #143 (real product photos) merged.
+
+Date: November 30, 2026 at 4:43 PM
+Commit SHA: 9db7dd0df91c0a82c27fd4ec9579cac88f18e710
+
+### Lighthouse mobile (`localhost:3000/list.html`)
+
+| Category | Nov 9 Local | Nov 30 Local (with photos) |
+|---|---|---|
+| Performance | 75 | 100 |
+| Accessibility | 98 | 98 |
+| Best Practices | 100 | 100 |
+
+Core metrics on Nov 30: FCP 0.9 s, LCP 1.5 s, TBT 0 ms, CLS 0.002, Speed Index 0.9 s.
+
+### First-load requests and transfer size (`localhost:3000/list.html`)
+
+| Measure | Nov 9 Local | Nov 30 Local (with photos) |
+|---|---|---|
+| Total requests | 17 | 27 |
+| Total transfer size | 43.2 kB | 209.9 kB |
+
+### List route response time (`GET /api/products`)
+
+| Run | Local Response time |
+|---|---|
+| 1 | 96 ms |
+| 2 | 50 ms |
+| 3 | 58 ms |
+| Median | 58 ms |
+
+### Image impact
+
+- Scores did not drop after adding the real photos. Performance went from 75 to 100 (earlier cleanup removed `?v=` duplicate loads and layout shift), Accessibility stayed at 98 (one heading-order warning; all product images have `alt` set to the product name), and Best Practices stayed at 100.
+- First-load transfer size increased by 166.7 kB (43.2 kB to 209.9 kB) and requests increased by 10 (17 to 27). The 10 product WebP files (`800×800`, 9.8 to 32.3 kB each) account for 163.2 kB of that total.
+- Lighthouse notes two image-related items for later optimization: the `800×800` files are larger than the `182×182` mobile card slots (estimated 135 KiB savings with responsive image sizes), and the first card image (LCP) has `loading="lazy"`.
