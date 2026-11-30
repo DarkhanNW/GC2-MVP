@@ -22,20 +22,21 @@
  * `npm run seed`; merging or deploying never runs it. Run it on your own database for
  * rehearsals; on the shared Atlas database only after agreeing with M1.
  *
- * Merge order: merge #143 (product photos) BEFORE running this seed, or the `image` paths
- * are wiped and every product shows the placeholder again. After #142 merges, replace the
- * copied QUOTED_PRICE / POOL_TARGET below with require('./services/sourcing').
+ * Prices, POOL_TARGET and the accept/decline rule come from server/services/sourcing.js,
+ * so the sample requests always match what the API would decide.
  */
 require('dotenv').config();
 const { connectDB, mongoose } = require('./db');
 const Product = require('./models/Product');
 const ShippingTier = require('./models/ShippingTier');
 const Order = require('./models/Order');
+const { POOL_TARGET, quoteRequest } = require('./services/sourcing');
 
 const products = [
   {
     name: 'Sunday Showdown Home Jersey',
     slug: 'sunday-showdown-home-jersey',
+    image: 'img/products/sunday-showdown-home-jersey.webp',
     category: 'jerseys',
     team: 'Pittsburgh Steelers',
     price: 3200,
@@ -52,6 +53,7 @@ const products = [
   {
     name: 'Primetime Away Jersey',
     slug: 'primetime-away-jersey',
+    image: 'img/products/primetime-away-jersey.webp',
     category: 'jerseys',
     team: 'San Francisco 49ers',
     price: 3300,
@@ -67,6 +69,7 @@ const products = [
   {
     name: 'Midnight Alternate Jersey',
     slug: 'midnight-alternate-jersey',
+    image: 'img/products/midnight-alternate-jersey.webp',
     category: 'jerseys',
     team: 'Philadelphia Eagles',
     price: 3400,
@@ -82,6 +85,7 @@ const products = [
   {
     name: 'Retro Game Day Jersey',
     slug: 'retro-game-day-jersey',
+    image: 'img/products/retro-game-day-jersey.webp',
     category: 'jerseys',
     team: 'Las Vegas Raiders',
     price: 3100,
@@ -97,6 +101,7 @@ const products = [
   {
     name: 'Endzone Pullover Hoodie',
     slug: 'endzone-pullover-hoodie',
+    image: 'img/products/endzone-pullover-hoodie.webp',
     category: 'hoodies',
     team: 'Kansas City Chiefs',
     price: 2800,
@@ -113,6 +118,7 @@ const products = [
   {
     name: 'Cold Front Fleece Hoodie',
     slug: 'cold-front-fleece-hoodie',
+    image: 'img/products/cold-front-fleece-hoodie.webp',
     category: 'hoodies',
     team: 'Buffalo Bills',
     price: 2950,
@@ -128,6 +134,7 @@ const products = [
   {
     name: 'Sideline Zip Hoodie',
     slug: 'sideline-zip-hoodie',
+    image: 'img/products/sideline-zip-hoodie.webp',
     category: 'hoodies',
     team: 'Dallas Cowboys',
     price: 2650,
@@ -143,6 +150,7 @@ const products = [
   {
     name: 'Tailgate Graphic Tee',
     slug: 'tailgate-graphic-tee',
+    image: 'img/products/tailgate-graphic-tee.webp',
     category: 'tees',
     team: 'Green Bay Packers',
     price: 1250,
@@ -159,6 +167,7 @@ const products = [
   {
     name: 'Fourth Quarter Tee',
     slug: 'fourth-quarter-tee',
+    image: 'img/products/fourth-quarter-tee.webp',
     category: 'tees',
     team: 'New York Giants',
     price: 1190,
@@ -174,6 +183,7 @@ const products = [
   {
     name: 'Limited Run Championship Tee',
     slug: 'limited-run-championship-tee',
+    image: 'img/products/limited-run-championship-tee.webp',
     category: 'tees',
     team: 'New England Patriots',
     price: 1450,
@@ -251,26 +261,17 @@ const orderSpecs = [
 
 /* ---------- sample sourcing requests (docs/schema.md, sourcingRequests) ---------- */
 
-// Same numbers as docs/business.md 4.6 and server/services/sourcing.js (#117).
-// Once #142 is merged, require QUOTED_PRICE and POOL_TARGET from './services/sourcing' instead.
-const QUOTED_PRICE = { jerseys: 3500, hoodies: 3100, tees: 1550 };
-const POOL_TARGET = 6;
+const ORDERED_NOTE = 'Pool filled, ordered from our supplier. Wait for shipping';
 
-const NOTES = {
-  pooling: 'Waiting for the pool to fill',
-  ordered: 'Pool filled, ordered from our supplier. Wait for shipping',
-};
-
+// Each sample request goes through the real rule, quoteRequest(), so the seed can never
+// disagree with what POST /api/sourcing-requests would decide.
 function sourcingRequest({ minutesAgo, name, mobile, region, team, category, size, qty, maxPrice, details = '' }) {
-  const quotedPrice = QUOTED_PRICE[category];
-  const declined = maxPrice < quotedPrice;
+  const { quotedPrice, poolKey, status, statusNote } = quoteRequest({ team, category, maxPrice });
   const at = new Date(Date.now() - minutesAgo * 60 * 1000);
   return {
     customer: { name, mobile, email: `${name.split(' ')[0].toLowerCase()}@example.com`, region },
-    team, category, size, qty, details, maxPrice, quotedPrice,
-    poolKey: `${team}|${category}`,
-    status: declined ? 'declined' : 'pooling',
-    statusNote: declined ? `Lowest we can do is ₱${quotedPrice.toLocaleString('en-PH')}` : NOTES.pooling,
+    team, category, size, qty, details, maxPrice,
+    quotedPrice, poolKey, status, statusNote,
     createdAt: at,
     updatedAt: at,
   };
@@ -279,7 +280,7 @@ function sourcingRequest({ minutesAgo, name, mobile, region, team, category, siz
 // Mark every request in a full pool as ordered, all with the same poolFilledAt.
 function fillPool(requests) {
   const filledAt = requests[requests.length - 1].createdAt;
-  return requests.map(r => ({ ...r, status: 'ordered', statusNote: NOTES.ordered, poolFilledAt: filledAt, updatedAt: filledAt }));
+  return requests.map(r => ({ ...r, status: 'ordered', statusNote: ORDERED_NOTE, poolFilledAt: filledAt, updatedAt: filledAt }));
 }
 
 const eaglesPool = [ // qty 2 + 1 + 1 = 4 of 6 (POOL_TARGET - 2)
