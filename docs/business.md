@@ -82,6 +82,12 @@ For example, if a customer successfully orders 1 size M jersey:
 
 So, the inventory counter updates stock after a successful order and helps prevent customers from purchasing more units than are available.
 
+**Margin.** Each jersey sold earns ₱723.
+
+**Decision.** The low-stock mark costs ₱0 to run, because the server already computes `status`. It earns money if it converts at least one hesitant buyer per restock cycle (₱723). We keep it at 3 units because 3 is also the per-order limit, so one order can take the last of a size. We reorder when a size reaches 3 (4.5).
+
+**What would change it.** We assume a restock takes about 6 weeks (order, US parcel to our forwarder, sea freight, customs, delivery to Manila) and that one size sells about 0.5 units per week. That is 3 units sold while we wait, which is why the mark is 3. We would raise the mark to 4 or more if one size sold more than 3 units during the lead time, because the warning would then come too late to reorder.
+
 ### Feature 2: Tiered Shipping by Region
 
 Our shipping fees depend on the customer's delivery region. Metro Manila has a ₱100 fee, Luzon ₱130, Visayas ₱160, and Mindanao ₱180. Orders with a subtotal of ₱5,000 or more qualify for free shipping.
@@ -97,6 +103,12 @@ For example, a customer from Metro Manila orders:
 For comparison, purchasing only the jersey would result in a ₱3,200 subtotal plus ₱100 shipping, giving a total of ₱3,300.
 
 So, the free-shipping threshold affects the final amount customers pay, while regional shipping rates determine the additional cost for orders below the threshold.
+
+**Margin.** The jersey sells for ₱3,200 and costs ₱2,477 landed, so we earn ₱723. The hoodie sells for ₱2,800 and costs ₱2,036, so we earn ₱764 (see 4.6).
+
+**Decision.** A jersey-only buyer in Metro Manila pays ₱3,200 + ₱100 shipping. Free shipping asks them to add about ₱1,800 more. If they add the hoodie, we earn ₱764 and give up ₱100 (Mindanao: ₱180), so the order nets ₱664 to ₱584 more. Our lowest-margin extra item is a tee at ₱383, still more than the highest fee of ₱180. So the ₱5,000 line pays for itself if at least 47% of qualifying buyers add an item because of it (₱180 ÷ ₱383), and 24% if the item is a hoodie (₱180 ÷ ₱764). We keep the threshold at ₱5,000.
+
+**What would change it.** We would raise the threshold or the regional fees if any region's fee passed ₱383 (the lowest extra-item margin), or if the margin on our cheapest item fell below ₱180.
 
 ## 4.5 What the owner does with the numbers
 Values are from our test orders (MVP, no real sales yet)
@@ -184,3 +196,11 @@ We let each item carry ₱150 of that cost: ₱760 ÷ ₱150 = 5.07, rounded up 
 | 4 × Tailgate tee (2 sizes) | ₱5,000 | ₱1,772 | ₱1,592 |
 
 Our profit on the least profitable qualifying order is ₱1,228; free shipping costs at most ₱180 (15% of it), so the threshold stays at ₱5,000.
+
+### Decision with a number: sourcing
+
+**Price.** Our price is landed cost plus margin: jerseys ₱2,604 + ₱896 = ₱3,500, hoodies ₱2,163 + ₱937 = ₱3,100, tees ₱934 + ₱616 = ₱1,550.
+
+**Pool target.** Each special order carries ₱760 of fixed cost. At 1 request that is ₱760 per item, which cuts the jersey profit to ₱263 (₱3,500 − ₱2,477 − ₱760). At 6 requests it is ₱127 per item and the jersey profit is ₱896. We keep `POOL_TARGET` at 6 because that is the smallest pool where the fixed cost per item is at most ₱150.
+
+**What would change it.** The target is the fixed cost ÷ ₱150, rounded up. If fixed cost rose to ₱1,000, the target would become 7. If it fell below ₱600, it would become 4.
