@@ -15,6 +15,7 @@ const STATUS_META = Object.freeze({
 });
 
 let shippingTiersCache = null;
+let teamsCache = null;
 
 renderChrome();
 loadRequest();
@@ -118,8 +119,7 @@ function renderPoolBlock(req) {
 
 function renderDeliveryText(req, tier) {
   if (tier) {
-    const feeText = Number(tier.fee) === 0 ? "FREE" : peso(tier.fee);
-    return `${feeText} (${escapeHTML(tier.region)} · paid at handover)`;
+    return `${peso(tier.fee)} (${escapeHTML(tier.region)} · paid at handover)`;
   }
   if (req.customer?.region) {
     return `${escapeHTML(req.customer.region)} · paid at handover`;
@@ -127,8 +127,7 @@ function renderDeliveryText(req, tier) {
   return "Paid at handover";
 }
 
-function renderRequest(req, tier) {
-  const teamName = formatTeam(req.team);
+function renderRequest(req, tier, teamName = formatTeam(req.team)) {
   const catName = categoryLabel(req.category);
   document.title = `${teamName || "Request"} Status | ${BRAND.name}`;
 
@@ -197,6 +196,21 @@ async function fetchShippingTier(region) {
     : null;
 }
 
+async function fetchTeamName(slug) {
+  if (!slug) return "";
+  if (teamsCache === null) {
+    try {
+      const teams = await api("/api/teams");
+      if (Array.isArray(teams)) {
+        teamsCache = new Map(teams.map((t) => [t.slug, t.name]));
+      }
+    } catch {
+      return formatTeam(slug);
+    }
+  }
+  return teamsCache?.get(slug) || formatTeam(slug);
+}
+
 async function loadRequest() {
   const id = new URLSearchParams(window.location.search).get("id")?.trim();
   if (!id) {
@@ -220,6 +234,9 @@ async function loadRequest() {
     return;
   }
 
-  const tier = await fetchShippingTier(req?.customer?.region);
-  renderRequest(req, tier);
+  const [tier, teamName] = await Promise.all([
+    fetchShippingTier(req?.customer?.region),
+    fetchTeamName(req?.team),
+  ]);
+  renderRequest(req, tier, teamName);
 }

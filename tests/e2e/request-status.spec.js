@@ -8,6 +8,12 @@ const SHIPPING_TIERS = [
   { region: "Mindanao", fee: 180, freeShippingMin: 5000 },
 ];
 
+const TEAMS = [
+  { slug: "philadelphia-eagles", name: "Philadelphia Eagles" },
+  { slug: "kansas-city-chiefs", name: "Kansas City Chiefs" },
+  { slug: "san-francisco-49ers", name: "San Francisco 49ers" },
+];
+
 const POOLING_REQUEST = {
   _id: "6751a2b3c4d5e6f708090a11",
   customer: {
@@ -73,12 +79,26 @@ const ORDERED_REQUEST = {
   createdAt: "2026-11-25T05:00:00.000Z",
 };
 
-async function installSourcingMock(page, { records = [POOLING_REQUEST, DECLINED_REQUEST, ORDERED_REQUEST], delay = 0 } = {}) {
+async function installSourcingMock(page, {
+  records = [POOLING_REQUEST, DECLINED_REQUEST, ORDERED_REQUEST],
+  delay = 0,
+  teams = TEAMS,
+  teamsStatus = 200,
+  shippingTiers = SHIPPING_TIERS,
+} = {}) {
   await page.route("**/api/shipping-tiers", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(SHIPPING_TIERS),
+      body: JSON.stringify(shippingTiers),
+    });
+  });
+
+  await page.route("**/api/teams", async (route) => {
+    await route.fulfill({
+      status: teamsStatus,
+      contentType: "application/json",
+      body: JSON.stringify(teamsStatus >= 400 ? { error: "Teams unavailable" } : teams),
     });
   });
 
@@ -110,7 +130,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterEach(async ({}, testInfo) => {
-  if (/not found|error|retries|404|malformed/i.test(testInfo.title)) return;
+  if (/not found|error|fails|retries|404|malformed/i.test(testInfo.title)) return;
   expect(errors).toEqual([]);
 });
 
@@ -139,7 +159,31 @@ test.describe("Request Status screen", () => {
     await expect(specs).toContainText("L");
     await expect(specs).toContainText("2");
     await expect(specs).toContainText("₱100 (Metro Manila · paid at handover)");
+    await expect(specs).not.toContainText("FREE");
     await expect(specs).toContainText("Hurts #1, Kelly green alternate");
+  });
+
+  test("uses GET /api/teams display name and renders ₱0 rather than FREE for a zero-fee tier", async ({ page }) => {
+    await installSourcingMock(page, {
+      teams: [{ slug: "philadelphia-eagles", name: "Philly Eagles Official" }],
+      shippingTiers: [{ region: "Metro Manila", fee: 0, freeShippingMin: 5000 }],
+    });
+    await page.goto(`/request-status.html?id=${POOLING_REQUEST._id}`);
+
+    await expect(page.locator(".confirm__title")).toHaveText("Philly Eagles Official");
+    await expect(page.locator(".specs")).toContainText("Philly Eagles Official");
+    await expect(page.locator(".specs")).toContainText("₱0 (Metro Manila · paid at handover)");
+    await expect(page.locator(".specs")).not.toContainText("FREE");
+  });
+
+  test("falls back to formatted slug when GET /api/teams fails or omits the slug", async ({ page }) => {
+    await installSourcingMock(page, { teamsStatus: 500 });
+    await page.goto(`/request-status.html?id=${POOLING_REQUEST._id}`);
+    await expect(page.locator(".confirm__title")).toHaveText("Philadelphia Eagles");
+
+    await installSourcingMock(page, { teams: [] });
+    await page.goto(`/request-status.html?id=${ORDERED_REQUEST._id}`);
+    await expect(page.locator(".confirm__title")).toHaveText("San Francisco 49ers");
   });
 
   test("found (declined): renders counter-offer, omits pool progress, and links to submit a new request", async ({ page }) => {
@@ -230,6 +274,13 @@ test.describe("Request Status screen", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(SHIPPING_TIERS),
+      });
+    });
+    await page.route("**/api/teams", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(TEAMS),
       });
     });
     await page.route("**/api/sourcing-requests/**", async (route) => {
