@@ -24,13 +24,13 @@ Use the v2 brief: 15 minutes for the presentation, then 5 minutes for Q&A. Every
 
 `quoteRequest()` compares the customer's `maxPrice` with the server's `QUOTED_PRICE[category]`. At or above the quote it returns `pooling`; below it returns `declined` and a counter-offer. The route saves that result; the browser cannot choose the stored status.
 
-**Point to:** [`quoteRequest()`](../server/services/sourcing.js#L21), especially the comparison at [line 27](../server/services/sourcing.js#L27); the route calls it at [line 174](../server/routes/sourcingRequests.js#L174).
+**Point to:** [`quoteRequest()`](../server/services/sourcing.js#L22), especially the comparison `if (maxPrice >= quotedPrice)` at [line 29](../server/services/sourcing.js#L29); the route calls it at [line 174](../server/routes/sourcingRequests.js#L174).
 
 ### 2. Which line decides that a pool is full, and what if two requests arrive at once?
 
 `joinPool()` sums the quantities of requests still `pooling` for the same team/category key. At `joined >= POOL_TARGET`—six—it changes all those requests to `ordered` in the same transaction. Before counting, it increments a shared pool-lock document inside that transaction, so concurrent joins contend on the same lock; the count and fill update are transactional too.
 
-**Point to:** the lock update at [lines 71–75](../server/services/sourcing.js#L71), count at [line 80](../server/services/sourcing.js#L80), threshold at [line 85](../server/services/sourcing.js#L85), and fill update at [lines 88–98](../server/services/sourcing.js#L88). The route saves the request and joins the pool in one transaction at [lines 172–200](../server/routes/sourcingRequests.js#L172).
+**Point to:** [`joinPool()`](../server/services/sourcing.js#L56): the lock update at [lines 60–64](../server/services/sourcing.js#L60), count at [line 69](../server/services/sourcing.js#L69), threshold `pool.joined < POOL_TARGET` at [line 74](../server/services/sourcing.js#L74), and fill update at [lines 77–87](../server/services/sourcing.js#L77). The route saves the request and joins the pool in one transaction at [lines 172–200](../server/routes/sourcingRequests.js#L172).
 
 **Be precise:** the regression tests stub model calls; we have not run a live replica-set concurrency test. Explain the transaction/lock design without claiming that a production race test has passed.
 
@@ -38,7 +38,7 @@ Use the v2 brief: 15 minutes for the presentation, then 5 minutes for Q&A. Every
 
 The request is valid and a new record is saved. `declined` is the sourcing decision, not a malformed request. `201 Created` confirms the record exists and includes the counter-offer; `400` is for invalid input.
 
-**Point to:** save and response in [`POST /api/sourcing-requests`](../server/routes/sourcingRequests.js#L190), [201 response at line 200](../server/routes/sourcingRequests.js#L200), and the decision in [`quoteRequest()`](../server/services/sourcing.js#L27).
+**Point to:** save and response in [`POST /api/sourcing-requests`](../server/routes/sourcingRequests.js#L190), [201 response at line 200](../server/routes/sourcingRequests.js#L200), and the decision in [`quoteRequest()`](../server/services/sourcing.js#L29).
 
 ### 4. Where is the order total computed, and what if the browser sends a different one?
 
@@ -76,7 +76,7 @@ We focus on NFL gear a fan cannot readily find locally: local ordering, Philippi
 
 There is no offline order queue. The app must not show a saved order until the API returns its saved order ID. Network/API failures are shown as errors; shipping-region loading can be retried. The health endpoint reports the database state, so an HTTP 200 alone is not proof that the database is connected. A sleeping host may delay the first request; wait for a confirmed response or use the agreed demo fallback.
 
-**Point to:** database connection before the server listens in [`server/index.js`](../server/index.js#L56), health response at [line 14](../server/index.js#L14), and network/API error mapping in [`api.js`](../public/js/api.js#L60).
+**Point to:** database connection before the server listens in [`server/index.js`](../server/index.js#L53) (it exits instead of starting without a database), health response at [line 14](../server/index.js#L14), and network/API error mapping in [`api.js`](../public/js/api.js#L60).
 
 ## Feedback choice
 
@@ -84,7 +84,7 @@ The feedback adopted—the brief's “comment #4,” recorded in the #104 discus
 
 Rank it above the #62 test-location/dependency review and the #84 redundant low-stock fallback review: those were useful engineering cleanups, but #104 changed the customer proposition and what the feature communicates.
 
-**Point to:** [`poolShipping()`](../server/services/sourcing.js#L44), the computed pool response in [`sourcingRequests.js`](../server/routes/sourcingRequests.js#L49), and the adopted decision in [business.md, section 4.6](business.md).
+**Point to:** [`poolShipping()`](../server/services/sourcing.js#L36), the computed pool response in [`sourcingRequests.js`](../server/routes/sourcingRequests.js#L49), and the adopted decision in [business.md, section 4.6](business.md).
 
 ## AI-use answer
 
@@ -93,6 +93,12 @@ Every member should answer for their own work, not the team's work in general:
 1. Name one concrete AI suggestion from your own PR or `AI-USAGE.md` row.
 2. Say what you kept and what you changed or rejected, and why.
 3. Point to the resulting code or document and the test/review that checked it.
+
+**M3 (Rynne), from my own `AI-USAGE.md` rows:**
+
+- **#99 sourcing requests API (PR #148), Copilot:** it helped implement the POST/GET/status routes, validation, ceiling-price quotes and pool filling. I followed the merged sourcing contract, reused the order contact validation, and added the sourcing model, team list, Postman requests and focused tests. Checked with `npm test` (6 tests) and `git diff --check`; the live MongoDB/Postman flow was not run, so I don't claim it.
+- **#127 `joinPool()` tests, Copilot:** regression tests for declined requests, below-target pools and filling at the target. Model calls are stubbed, so they don't prove live concurrency.
+- **#28 POST /api/orders (PR #70), ChatGPT:** guidance on the Order model, validation and the one-transaction save. Tested 201, 400, 404 and 409, and that stock is unchanged after a failed order.
 
 Do not say AI made the business decision. The group chose the feature, prices, target and trade-offs; the log records where AI assisted and how the work was checked.
 
