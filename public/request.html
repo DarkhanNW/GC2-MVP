@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Special Sourcing | 100-Yard Apparel</title>
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/request.css">
+</head>
+
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main class="container section request-page">
+
+    <div class="request-intro">
+      <a href="list.html" class="request-back">
+        &larr; Back to Shop
+      </a>
+
+      <h1>Special Sourcing Request</h1>
+
+      <p>
+        Can't find your team's gear? Tell us what you're looking
+        for and we'll help source it through a pooled order.
+      </p>
+    </div>
+
+    <p id="loading-message" role="status">
+      Loading teams and delivery regions...
+    </p>
+
+    <button id="retry-button"
+            class="btn btn--primary"
+            type="button"
+            hidden>
+      Try again
+    </button>
+
+    <form id="request-form" class="request-form" novalidate>
+
+      <fieldset>
+        <legend>Item Details</legend>
+
+        <div class="request-field">
+          <label for="team">NFL Team</label>
+
+          <select id="team" name="team" required disabled
+                  aria-describedby="team-error">
+            <option value="">Loading teams...</option>
+          </select>
+
+          <p id="team-error" class="field-error"></p>
+        </div>
+
+        <div class="request-field">
+          <label for="category">Product Category</label>
+
+          <select id="category" name="category" required
+                  aria-describedby="category-error">
+            <option value="">Select a category</option>
+            <option value="jerseys">Jerseys</option>
+            <option value="hoodies">Hoodies</option>
+            <option value="tees">Tees</option>
+          </select>
+
+          <p id="category-error" class="field-error"></p>
+        </div>
+
+        <div class="request-grid">
+          <div class="request-field">
+            <label for="size">Size</label>
+
+            <select id="size" name="size" required
+                    aria-describedby="size-error">
+              <option value="">Select size</option>
+              <option value="S">S</option>
+              <option value="M">M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+              <option value="XXL">XXL</option>
+            </select>
+
+            <p id="size-error" class="field-error"></p>
+          </div>
+
+          <div class="request-field">
+            <label for="qty">Quantity</label>
+
+            <input id="qty" name="qty" type="number"
+                   min="1" max="3" step="1" value="1"
+                   required aria-describedby="qty-error">
+
+            <p id="qty-error" class="field-error"></p>
+          </div>
+        </div>
+
+        <div class="request-field">
+          <label for="maxPrice">Maximum Price per Item (₱)</label>
+
+          <input id="maxPrice" name="maxPrice"
+                 type="number" min="1" step="1"
+                 placeholder="e.g. 4000" required
+                 aria-describedby="price-help maxPrice-error">
+
+          <p id="price-help" class="field-help">
+            Enter the most you are willing to pay per item.
+            If our quoted price is lower, you only pay our
+            quoted price. Local delivery is separate.
+          </p>
+
+          <p id="maxPrice-error" class="field-error"></p>
+        </div>
+
+        <div class="request-field">
+          <label for="details">Additional Details (Optional)</label>
+
+          <textarea id="details" name="details"
+                    rows="4" maxlength="500"
+                    placeholder="Player name, jersey number, colour, edition or photo link"
+                    aria-describedby="details-help details-error"></textarea>
+
+          <p id="details-help" class="field-help">
+            Maximum 500 characters.
+          </p>
+
+          <p id="details-error" class="field-error"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contact Information</legend>
+
+        <div class="request-field">
+          <label for="name">Full Name</label>
+
+          <input id="name" name="name" type="text"
+                 autocomplete="name" required
+                 aria-describedby="name-error">
+
+          <p id="name-error" class="field-error"></p>
+        </div>
+
+        <div class="request-field">
+          <label for="mobile">Mobile Number</label>
+
+          <input id="mobile" name="mobile"
+                 type="tel" autocomplete="tel"
+                 placeholder="09171234567" required
+                 aria-describedby="mobile-error">
+
+          <p id="mobile-error" class="field-error"></p>
+        </div>
+
+        <div class="request-field">
+          <label for="email">Email Address</label>
+
+          <input id="email" name="email"
+                 type="email" autocomplete="email" required
+                 aria-describedby="email-error">
+
+          <p id="email-error" class="field-error"></p>
+        </div>
+
+        <div class="request-field">
+          <label for="region">Delivery Region</label>
+
+          <select id="region" name="region" required disabled
+                  aria-describedby="region-error">
+            <option value="">Loading regions...</option>
+          </select>
+
+          <p id="region-error" class="field-error"></p>
+        </div>
+      </fieldset>
+
+      <p id="submit-error" class="field-error" role="alert"></p>
+
+      <button id="submit-button"
+              class="btn btn--primary btn--block"
+              type="submit" disabled>
+        Submit Sourcing Request
+      </button>
+
+      <p class="field-help">
+        After submitting, you will be redirected to your
+        request status page to see the outcome and next steps.
+      </p>
+
+    </form>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script type="module" src="js/request.js"></script>
+</body>
+</html>

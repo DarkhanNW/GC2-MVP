@@ -21,7 +21,10 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/products', require('./routes/products'));
 app.use('/api/orders', require('./routes/orders'));
+app.use('/api/teams', require('./routes/teams'));
+app.use('/api/sourcing-requests', require('./routes/sourcingRequests'));
 app.use('/api/shipping-tiers', shippingTierRoutes);
+
 
 app.use('/api/metrics', require('./routes/metrics'));         // M6
 
