@@ -140,8 +140,9 @@ function tableHTML(list) {
 function requestRow(request) {
   const customer = request.customer;
 
-  // Which button (if any) this row gets. These are the only moves the
-  // server allows: ready -> completed, pooling -> cancelled.
+   // Which button (if any) this row gets. These are the only moves the
+  // server allows: ordered -> ready (pool button), ready -> completed,
+  // pooling -> cancelled.
   let action = "";
   if (request.status === "ready") {
     action = `<button class="btn btn--ghost" type="button" data-id="${escapeHTML(request._id)}" data-status="completed">Mark completed</button>`;
@@ -149,11 +150,11 @@ function requestRow(request) {
     action = `<button class="btn btn--ghost" type="button" data-id="${escapeHTML(request._id)}" data-status="cancelled">Cancel request</button>`;
   }
 
-  // Declined rows show how far our quote is above their max (display only).
+   // Declined rows just say our quote is above their max (no math here).
   let quoteNote = "we quoted " + money(request.quotedPrice);
- if (request.status === "declined") {
+  if (request.status === "declined") {
     quoteNote += " (above their max)";
-}
+      }
 
   return `
     <tr>

@@ -30,8 +30,8 @@
 
 /* Refusal message under the sourcing heading. Matches .field-error in request.css. */
 #sourcing-message {
-  color: #b3261e;      /* replace with the color from .field-error */
-  font-size: 0.85rem;  /* replace with the font-size from .field-error */
+  color: #b91c1c;
+  font-size: 0.875rem;
   margin: 8px 0;
 }
 #sourcing-message:empty {

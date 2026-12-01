@@ -69,7 +69,7 @@ For example, if a customer successfully orders 1 size M jersey:
 
 So, the inventory counter updates stock after a successful order and helps prevent customers from purchasing more units than are available.
 
-**Margin.** This jersey sells for ₱3,200 and costs ₱2,477 landed, so it earns ₱723 (see 4.6)
+**Margin.** This jersey sells for ₱3,200 and costs ₱2,477 landed, so it earns ₱723 (see 4.6).
 
 **Decision.** The low-stock mark costs ₱0 to run, because the server already computes `status`. It earns money if it converts at least one hesitant buyer per restock cycle (₱723). We keep it at 3 units because 3 is also the per-order limit, so one order can take the last of a size. We reorder when a size reaches 3 (4.5).
 
@@ -133,6 +133,7 @@ These are the constants behind `quoteRequest()`, `joinPool()` and `poolShipping(
 | **Landed cost, catalog stock** | **₱2,477** | **₱807** | **₱2,036** |
 | + Special-order handling (₱760 ÷ 6) | ₱127 | ₱127 | ₱127 |
 | **Landed cost, special order** | **₱2,604** | **₱934** | **₱2,163** |
+(₱2,477 is the catalog landed cost before the ₱127 special-order share; ₱2,604 is the special-order landed cost, which adds it.)
 
 Our current catalog prices in `server/seed.js` stay as they are: every item sells above its landed cost (jerseys ₱623–923 profit, tees ₱383–643, hoodies ₱614–914).
 
