@@ -82,7 +82,7 @@ server/
   validation/       Shared input checks (customer contact fields)
   nflTeams.js       The 32 team slugs and names
   seed.js           Rebuilds the sample data
-public/             The front end: one HTML file per screen (incl. request.html), js/, css/, img/
+public/             The front end: one HTML file per screen (incl. request.html, request-status.html), js/, css/, img/
 tests/              Unit tests (tests/unit) and Playwright front-end tests
 docs/               Route table, schema, business case, challenges, baseline, system diagram, Postman export
 ```
