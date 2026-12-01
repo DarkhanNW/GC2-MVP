@@ -28,3 +28,12 @@
 .pool-section { margin: 24px 0 8px; }
 .pool-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0 8px; }
 
+/* Refusal message under the sourcing heading. Matches .field-error in request.css. */
+#sourcing-message {
+  color: #b3261e;      /* replace with the color from .field-error */
+  font-size: 0.85rem;  /* replace with the font-size from .field-error */
+  margin: 8px 0;
+}
+#sourcing-message:empty {
+  display: none;
+}

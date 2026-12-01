@@ -104,7 +104,7 @@ function groupedHTML(list, kind) {
     let poolButton = "";
     if (kind === "pooling" && group[0].pool) {
       // pool only exists on pooling requests
-      note = group[0].pool.joined + " / " + group[0].pool.target + " units joined";
+      note = group[0].pool.joined + " of " + group[0].pool.target + " spots filled";
     } else if (kind === "ordered") {
       note = units + " units, pool filled";
       poolButton = `<button class="btn btn--primary" type="button" data-pool="${escapeHTML(poolKey)}">Mark pool ready</button>`;
@@ -151,9 +151,9 @@ function requestRow(request) {
 
   // Declined rows show how far our quote is above their max (display only).
   let quoteNote = "we quoted " + money(request.quotedPrice);
-  if (request.status === "declined") {
-    quoteNote += " (" + money(request.quotedPrice - request.maxPrice) + " above their max)";
-  }
+ if (request.status === "declined") {
+    quoteNote += " (above their max)";
+}
 
   return `
     <tr>
