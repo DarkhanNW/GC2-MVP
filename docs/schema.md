@@ -1,6 +1,6 @@
 # Data schema
 
-MongoDB Atlas, accessed through Mongoose. Three collections. Change this only through an Issue titled `Contract change: …`.
+MongoDB Atlas, accessed through Mongoose. Four domain collections plus an internal pool-lock collection. Change this only through an Issue titled `Contract change: …`.
 
 ## products
 
@@ -92,3 +92,5 @@ A customer's request for an item we don't stock. Prices and pool logic live in `
 | `createdAt` | Date | Mongoose | Timestamps |
 
 **Computed on read, not stored:** `pool: { joined, target, shippingSolo, shippingPooled }`. `joined` is the total `qty` of `pooling` requests with the same `poolKey`; `target` is `POOL_TARGET` in `services/sourcing.js`; `shippingSolo` and `shippingPooled` are the overseas shipping cost per item for that `category` when ordered alone vs in a full pool (at `target`), from `poolShipping(category)` in `services/sourcing.js`. `shippingPooled` is already included in `quotedPrice`, so these two are for display only. `pool` is included only when `status` is `pooling`; otherwise the key is omitted (absent, not `null`).
+
+The internal `sourcingPoolLocks` collection stores only pool synchronization counters; it is not exposed as an API resource.

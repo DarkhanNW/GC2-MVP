@@ -21,11 +21,10 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/products', require('./routes/products'));
 app.use('/api/orders', require('./routes/orders'));
-// Feature routes are mounted here as each lane merges them, for example:
-// app.use('/api/orders', require('./routes/orders'));           // M3 (POST, GET /:id), M6 (GET /)
-
-// app.use('/api/shipping-tiers', require('./routes/shippingTiers')); // M1
+app.use('/api/teams', require('./routes/teams'));
+app.use('/api/sourcing-requests', require('./routes/sourcingRequests'));
 app.use('/api/shipping-tiers', shippingTierRoutes);
+
 
 app.use('/api/metrics', require('./routes/metrics'));         // M6
 
