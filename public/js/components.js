@@ -15,6 +15,7 @@ const NAV_LINKS = [
     cat: category.id,
   })),
   { href: "request.html", label: "Special Sourcing", key: "request" },
+  { href: "my-requests.html", label: "My Requests", key: "my-requests" },
 ];
 
 const isActiveLink = (link, active, category) =>
@@ -51,6 +52,7 @@ export function renderChrome({ active = "", category = "" } = {}) {
   <h4>Shop</h4>
   ${CATEGORIES.map((category) => `<a href="${categoryHref(category.id)}">${category.plural}</a>`).join("")}
   <a href="request.html">Special Sourcing</a>
+  <a href="my-requests.html">My Requests</a>
 </nav>
     </div>
     <div class="container footer__legal">

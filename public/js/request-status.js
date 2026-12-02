@@ -127,6 +127,44 @@ function renderDeliveryText(req, tier) {
   return "Paid at handover";
 }
 
+// Full link to this status page, built from the id only so stray query
+// parameters are not copied along with it.
+function statusLink(id) {
+  const url = new URL("request-status.html", window.location.href);
+  url.searchParams.set("id", id);
+  return url.href;
+}
+
+function renderSaveLink(id) {
+  if (!id) return "";
+  return `
+    <div class="request-status__save">
+      <label class="request-status__save-label" for="status-link">Save this link to check your request later</label>
+      <div class="request-status__save-row">
+        <input id="status-link" class="request-status__save-input" type="text" readonly value="${escapeHTML(statusLink(id))}">
+        <button class="btn btn--ghost" type="button" data-copy-link>Copy</button>
+      </div>
+      <p class="request-status__save-message" data-copy-message aria-live="polite"></p>
+      <a class="request-status__save-more" href="my-requests.html">See all my requests</a>
+    </div>`;
+}
+
+async function copyStatusLink() {
+  const input = root.querySelector("#status-link");
+  const message = root.querySelector("[data-copy-message]");
+  if (!input || !message) return;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(input.value);
+    message.textContent = "Link copied.";
+  } catch {
+    // No clipboard access: select the link so the customer can copy it.
+    input.focus();
+    input.select();
+    message.textContent = "Couldn't copy automatically. The link is selected, so copy it with Ctrl+C or Cmd+C.";
+  }
+}
+
 function renderRequest(req, tier, teamName = formatTeam(req.team)) {
   const catName = categoryLabel(req.category);
   document.title = `${teamName || "Request"} Status | ${BRAND.name}`;
@@ -175,10 +213,13 @@ function renderRequest(req, tier, teamName = formatTeam(req.team)) {
         ${customerName ? `<div><dt>Requested by</dt><dd>${escapeHTML(customerName)}</dd></div>` : ""}
       </dl>
 
+      ${renderSaveLink(String(req._id ?? ""))}
+
       <div class="request-status__actions">
         ${actionsHTML}
       </div>
     </article>`;
+  root.querySelector("[data-copy-link]")?.addEventListener("click", copyStatusLink);
 }
 
 async function fetchShippingTier(region) {

@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { renderChrome } from "./components.js";
+import { saveRequestId } from "./my-requests-store.js";
 
 renderChrome({ active: "request" });
 
@@ -329,6 +330,10 @@ async function submitRequest(event) {
       "The server responded without a request ID. Check with support before submitting again.";
     return;
   }
+
+  // Remember the id so the customer can find this request again
+  // from My Requests.
+  saveRequestId(result._id);
 
   // Both accepted and declined requests redirect.
   // Keep the button locked after success.
