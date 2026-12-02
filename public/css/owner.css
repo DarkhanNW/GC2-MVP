@@ -25,4 +25,15 @@
 .orders-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 640px; }
 .orders-table th, .orders-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e3e0d6; vertical-align: top; }
 
+.pool-section { margin: 24px 0 8px; }
+.pool-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0 8px; }
 
+/* Refusal message under the sourcing heading. Matches .field-error in request.css. */
+#sourcing-message {
+  color: #b91c1c;
+  font-size: 0.875rem;
+  margin: 8px 0;
+}
+#sourcing-message:empty {
+  display: none;
+}
