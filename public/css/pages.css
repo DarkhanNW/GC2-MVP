@@ -196,6 +196,40 @@
 .request-status .specs dd { min-width: 0; overflow-wrap: anywhere; }
 .request-status__actions { display: grid; gap: var(--s2); }
 .state__action.request-status__actions { justify-items: center; }
+.request-status__save {
+  display: grid; gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border: 1px dashed var(--line); border-radius: 8px;
+}
+.request-status__save-label { font-size: .875rem; font-weight: 600; }
+.request-status__save-row { display: flex; gap: var(--s2); min-width: 0; }
+.request-status__save-input {
+  flex: 1 1 auto; min-width: 0;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--chalk); font: inherit; font-size: .825rem;
+}
+.request-status__save-message { font-size: .825rem; color: var(--muted); }
+.request-status__save-message:empty { display: none; }
+.request-status__save-more { font-size: .875rem; font-weight: 600; justify-self: start; }
+
+/* ---------- my requests ---------- */
+.my-requests { display: grid; gap: var(--s4); align-content: start; }
+.my-requests__intro { color: var(--muted); }
+.my-requests__list { display: grid; gap: var(--s3); list-style: none; padding: 0; margin: 0; }
+.my-requests__row { padding: var(--s4); gap: var(--s2); }
+.my-requests__row:hover { transform: none; box-shadow: var(--shadow); }
+.my-requests__head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  flex-wrap: wrap; gap: var(--s2);
+}
+.my-requests__head > div { min-width: 0; }
+.my-requests__head .confirm__no { overflow-wrap: anywhere; }
+.my-requests__team { font-size: var(--fs-lg); line-height: 1.25; }
+.my-requests__meta { font-size: .875rem; color: var(--muted); }
+.my-requests__link { align-self: flex-start; }
+.my-requests__error { color: var(--danger); font-size: .925rem; }
+.my-requests__actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 
 .pool-progress {
   appearance: none;
