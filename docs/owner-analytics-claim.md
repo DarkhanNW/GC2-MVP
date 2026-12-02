@@ -20,7 +20,7 @@ These metrics cover **catalog orders only**. Special-sourcing requests are a sep
 - **Zero orders:** orders, revenue and average order value are all 0, and top seller is `null` (the card shows "None yet").
 - **Cancelled orders:** not excluded yet. `Order.status` allows `cancelled`, but the totals pipeline has no status filter, so a cancelled order would still be counted. Nothing in the checkout flow sets that status today.
 - **Top seller** is by **quantity sold, not revenue**. Sizes of the same product are combined into one total. Ties are broken alphabetically by product name (`name: 1`, line 28).
-- **Low stock** counts every size whose stock is at or below `lowStockAt` (3), **including sizes at 0**. The card shows the total count and lists the first 3 sizes, lowest stock first. [Write here what the number on your card means, for example "the 20 is the number of sizes at or below 3 across all products, not the number of products".]
+- **Low stock** counts every size whose stock is at or below `lowStockAt` (3), **including sizes at 0**. The card shows the total count and lists the first 3 sizes, lowest stock first. The **20** on the card is the number of product sizes whose stock is at or below 3 (including the two sold-out sizes at 0), counted across all products. It is not the number of products. The card lists only the first 3, lowest stock first: Cold Front Fleece Hoodie (M) 0, Midnight Alternate Jersey (M) 0, Fourth Quarter Tee (XXL) 1.
 
 ## Screenshot
 
